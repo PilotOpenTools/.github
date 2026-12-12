@@ -147,13 +147,21 @@ namespace PilotOpenTools.Menu
         /// <summary>Цвет, если тему определить не удалось: читается на светлом и на тёмном фоне меню (контраст не ниже 3:1).</summary>
         public const string FallbackGlyph = "#8C8C8C";
 
+        /// <summary>Цвет значка на синей полосе главного меню (верхний уровень): светлый в обеих темах клиента.</summary>
+        public const string OnBarColor = "#F0F0F0";
+
         private readonly string _path;
+        private readonly string _color;
 
         /// <param name="pathData">Данные контура в синтаксисе пути SVG (M, L, H, V, C, A, Z; координаты 0..24; числа и флаги через пробел).</param>
-        public OpenToolsIcon(string pathData)
+        /// <param name="color">Постоянный цвет (#RRGGBB). Без него цвет берётся у темы клиента при каждой сборке меню.</param>
+        public OpenToolsIcon(string pathData, string color = null)
         {
             _path = pathData;
+            _color = color;
         }
+
+        private string Hex => _color ?? GlyphColor();
 
         /// <summary>Цвет значков темы клиента (<c>ColorScheme.GlyphColor</c> из Ascon.Pilot.Theme), например «#606161»; без темы - <see cref="FallbackGlyph"/>.</summary>
         public static string GlyphColor()
@@ -178,7 +186,7 @@ namespace PilotOpenTools.Menu
             var theme = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "Ascon.Pilot.Theme");
             var type = theme?.GetType("Ascon.Pilot.Theme.ColorScheme.ColorScheme");
             var value = type?.GetProperty("GlyphColor", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
-            if (value is Color color)
+            if (value is System.Windows.Media.Color color)
                 return "#" + color.R.ToString("X2") + color.G.ToString("X2") + color.B.ToString("X2");
             return null;
 #endif
@@ -188,7 +196,7 @@ namespace PilotOpenTools.Menu
         public byte[] ToSvg()
         {
             var svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"" + _path
-                + "\" fill=\"none\" stroke=\"" + GlyphColor() + "\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+                + "\" fill=\"none\" stroke=\"" + Hex + "\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
             return Encoding.UTF8.GetBytes(svg);
         }
 
@@ -196,7 +204,7 @@ namespace PilotOpenTools.Menu
         /// <summary>Значок как картинка WPF (для <c>WithIcon(ImageSource)</c>): тот же контур и цвет, без разбора SVG.</summary>
         public ImageSource ToImage()
         {
-            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(GlyphColor()));
+            var brush = new SolidColorBrush((System.Windows.Media.Color)ColorConverter.ConvertFromString(Hex));
             brush.Freeze();
             var pen = new Pen(brush, 1.8) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
             pen.Freeze();
@@ -221,7 +229,7 @@ namespace PilotOpenTools.Menu
     /// <summary>Общий набор значков PilotOpenTools: один стиль (контур 1,8 пикселя на сетке 24, скруглённые концы), чтобы пункты разных модулей выглядели как одно целое.</summary>
     internal static class OpenToolsIcons
     {
-        public static readonly OpenToolsIcon Root = new OpenToolsIcon("M9 7 V5.5 A1.5 1.5 0 0 1 10.5 4 H13.5 A1.5 1.5 0 0 1 15 5.5 V7 M4 9 A2 2 0 0 1 6 7 H18 A2 2 0 0 1 20 9 V17 A2 2 0 0 1 18 19 H6 A2 2 0 0 1 4 17 Z M4 12.5 H20 M10.5 12.5 V14.5 H13.5 V12.5");
+        public static readonly OpenToolsIcon Root = new OpenToolsIcon("M9 7 V5.5 A1.5 1.5 0 0 1 10.5 4 H13.5 A1.5 1.5 0 0 1 15 5.5 V7 M4 9 A2 2 0 0 1 6 7 H18 A2 2 0 0 1 20 9 V17 A2 2 0 0 1 18 19 H6 A2 2 0 0 1 4 17 Z M4 12.5 H20 M10.5 12.5 V14.5 H13.5 V12.5", OpenToolsIcon.OnBarColor);
         public static readonly OpenToolsIcon Chat = new OpenToolsIcon("M5 5 H19 A2 2 0 0 1 21 7 V14 A2 2 0 0 1 19 16 H11 L7 20 V16 H5 A2 2 0 0 1 3 14 V7 A2 2 0 0 1 5 5 Z M8 9.5 H16 M8 12.5 H13");
         public static readonly OpenToolsIcon LookUp = new OpenToolsIcon("M2 12 C5 6.5 8.5 5 12 5 C15.5 5 19 6.5 22 12 C19 17.5 15.5 19 12 19 C8.5 19 5 17.5 2 12 Z M15 12 A3 3 0 1 1 9 12 A3 3 0 1 1 15 12 Z");
         public static readonly OpenToolsIcon LookSelected = new OpenToolsIcon("M18 12 A6 6 0 1 1 6 12 A6 6 0 1 1 18 12 Z M12 3 V6 M12 18 V21 M3 12 H6 M18 12 H21 M12 11 V13");

@@ -173,7 +173,9 @@ namespace OpenToolsMenu.Tests
             {
                 var svg = Encoding.UTF8.GetString(icon.ToSvg());
                 Assert.StartsWith("<svg ", svg);
-                Assert.Contains("stroke=\"" + OpenToolsIcon.FallbackGlyph + "\"", svg);
+                // значок корня лежит на синей полосе меню и всегда светлый; остальные берут цвет темы (здесь темы нет: запасной цвет)
+                var expected = icon == OpenToolsIcons.Root ? OpenToolsIcon.OnBarColor : OpenToolsIcon.FallbackGlyph;
+                Assert.Contains("stroke=\"" + expected + "\"", svg);
                 Assert.DoesNotContain("currentColor", svg);
                 Assert.Single(System.Text.RegularExpressions.Regex.Matches(svg, "<path "));
             }
