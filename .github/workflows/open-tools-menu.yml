@@ -1,0 +1,44 @@
+name: Меню PilotOpenTools
+
+on:
+  push:
+    branches: [main]
+    paths: ['open-tools-menu/**', '.github/workflows/open-tools-menu.yml']
+  pull_request:
+    paths: ['open-tools-menu/**', '.github/workflows/open-tools-menu.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  # Интерфейсы SDK берутся копией, части файла с WPF отключены: проверяется логика протокола
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Тесты
+        run: dotnet test open-tools-menu/tests/OpenToolsMenu.Tests --nologo
+
+  # Настоящий Ascon.Pilot.SDK и WPF: файл целиком, как в модулях клиента
+  real-sdk:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Тесты с настоящим SDK
+        run: dotnet test open-tools-menu/tests/OpenToolsMenu.Tests -p:RealSdk=true --nologo
+      - name: Файл компилируется как в модуле (net48, C# 7.3, предупреждения как ошибки)
+        run: dotnet build open-tools-menu/tests/Net48Compile/Net48Compile.csproj --nologo -c Release
+      - name: Проба меню собирается
+        run: dotnet build open-tools-menu/probe/PotProbe.csproj --nologo -c Release
