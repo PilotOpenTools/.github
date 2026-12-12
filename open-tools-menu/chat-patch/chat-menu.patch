@@ -1,25 +1,55 @@
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index 61c3ee8..2d3964c 100644
+index 61c3ee8..cd9129d 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -17,10 +17,12 @@
- - Подключаемые модули Pilot: другие модули клиента отдают чату свои инструменты через `IChatToolSource`; пакет с исходниками контракта `PilotIntelligentChat.Contracts` и образец `samples/ExampleChatModule`.
- - Интерфейс на десяти языках (русский, английский и ещё восемь), переключение без потери беседы.
- - Релизный архив `PilotIntelligentChat.zip` в стиле PilotLookUp: модуль, мост и уведомления о сторонних компонентах лежат прямо в корне архива; вместе с ним к релизу приложен пакет контракта `.nupkg`.
+@@ -4,6 +4,16 @@
+ 
+ ## [Не выпущено]
+ 
++## [0.2.0] - 2026-12-12
++
++### Добавлено
++
 +- Пункт «Спросить у ИИ» в контекстном меню объектов (значок-облачко, в общем блоке PilotOpenTools после разделителя вместе с пунктами других расширений): открывает чат и вписывает в поле ввода начало вопроса про выбранное, например «Про выбранный объект «Проекты 2014»: ». Сообщение отправляет сам человек.
- - Документация в `docs/`, CI на Windows: сборка с `-warnaserror`, тесты, снимки интерфейса, проверка пакета контракта как чужого модуля.
- 
- ### Изменено
- 
++
++### Изменено
++
 +- Пункт «Чат с ИИ» лежит в общей выпадающей кнопке «PilotOpenTools» главного меню, в которой собраны все расширения PilotOpenTools, и получил логотип проекта (тот же, что значок репозитория). AutomationId пункта теперь `OpenTools_10_Chat` (был `PilotChatOpen`): тесты интерфейса сначала открывают «PilotOpenTools».
- - Общий чат подключён пакетами NuGet [NetIntelligentChat](https://www.nuget.org/packages/NetIntelligentChat.Sources) (`NetIntelligentChat.Core` для тестов, `NetIntelligentChat.Sources` для модуля, одна сборка `ext2`) вместо git-подмодуля. Мост для внешних движков приходит в пакете.
++
+ ## [0.1.0] - 2026-12-12
+ 
+ Первый выпуск, версия 0.1.0.
+@@ -25,5 +35,6 @@
  - Тесты сеанса с ACP-движком перенесены в репозиторий NetIntelligentChat: они проверяют общий чат, а не Pilot.
  - Из репозитория убраны скрипты, конфиги и журналы прогонов предварительных исследований (`docs/spike/engine`): в них зашиты пути стенда разработчика. Отчёт `docs/spike/report.md` остался.
+ 
+-[Не выпущено]: https://github.com/PilotOpenTools/PilotIntelligentChat/compare/v0.1.0...HEAD
++[Не выпущено]: https://github.com/PilotOpenTools/PilotIntelligentChat/compare/v0.2.0...HEAD
++[0.2.0]: https://github.com/PilotOpenTools/PilotIntelligentChat/compare/v0.1.0...v0.2.0
+ [0.1.0]: https://github.com/PilotOpenTools/PilotIntelligentChat/releases/tag/v0.1.0
+diff --git a/Directory.Build.props b/Directory.Build.props
+index 7695e37..82c8e77 100644
+--- a/Directory.Build.props
++++ b/Directory.Build.props
+@@ -1,7 +1,7 @@
+ <Project>
+ 
+   <PropertyGroup>
+-    <Version>0.1.0</Version>
++    <Version>0.2.0</Version>
+     <!-- Версия общего чата (пакеты NetIntelligentChat.Core и NetIntelligentChat.Sources на nuget.org): одна на все проекты -->
+     <NicVersion>0.1.1</NicVersion>
+     <Authors>mahach666</Authors>
 diff --git a/README.md b/README.md
-index bd09de1..fc9d911 100644
+index bd09de1..1ae02b1 100644
 --- a/README.md
 +++ b/README.md
-@@ -14,7 +14,8 @@
+@@ -10,11 +10,12 @@
+ 
+ Модуль состоит из одной сборки `PilotIntelligentChat.ext2.dll`. Агент по умолчанию встроенный: он работает внутри процесса клиента, не запускает внешних программ и не открывает локальных портов. Это важно там, где политика безопасности запрещает запуск неутверждённых программ.
+ 
+-> Статус: версия 0.1.0, проверена на живом клиенте частично. Что проверено и что нет, написано в [docs/testing.md](docs/testing.md).
++> Статус: версия 0.2.0, проверена на живом клиенте частично. Что проверено и что нет, написано в [docs/testing.md](docs/testing.md).
  
  ## Что умеет
  
@@ -38,8 +68,43 @@ index bd09de1..fc9d911 100644
  4. Откройте «Настройки» (кнопка слева внизу): вкладка «Модель», выберите шаблон провайдера, вставьте ключ, нажмите «Получить список» и выберите модель, затем «Проверить подключение». Файлы, сеть и расширения включаются на вкладках «Доступ» и «Расширения».
  
  Удаление: закройте клиент и удалите папку модуля. Настройки и журналы лежат в `%LocalAppData%\PilotIntelligentChat`, их можно удалить отдельно.
+diff --git a/docs/architecture.md b/docs/architecture.md
+index d4a05c1..8f9b342 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -73,7 +73,7 @@ Pilot client (процесс клиента, общий AppDomain)
+ - Прокси берётся из системных настроек с учётными данными по умолчанию, TLS 1.2 включается добавочно, если он выключен в процессе клиента.
+ - Своих зависимостей нет, кроме Newtonsoft.Json клиента: `HttpClient` и Newtonsoft. Библиотеки Microsoft.Extensions.AI и ModelContextProtocol 2.x в общий AppDomain клиента намеренно не тянутся из-за риска конфликтов версий (System.Text.Json, System.Memory).
+ 
+-Родные протоколы Anthropic и Gemini в версии 0.1.0 не реализованы: их можно использовать через шлюз с OpenAI-совместимым API.
++Родные протоколы Anthropic и Gemini в версии 0.2.0 не реализованы: их можно использовать через шлюз с OpenAI-совместимым API.
+ 
+ ## Внешние движки (необязательно)
+ 
+@@ -95,7 +95,7 @@ Pilot client (процесс клиента, общий AppDomain)
+ 
+ Клиент находит `*.ext2.dll` в папке модулей. В поставке: `PilotIntelligentChat.ext2.dll`, `PilotIntelligentChat.ext2.pdb` и `bridge\` (`nic-bridge.exe`, его `.config` и Newtonsoft.Json.dll). Библиотеки SDK Pilot и Newtonsoft.Json клиента в папку не копируются (`ExcludeAssets=runtime`): клиент грузит свои.
+ 
+-## Известные ограничения версии 0.1.0
++## Известные ограничения версии 0.2.0
+ 
+ - Инструменты Pilot перечислены в [tools.md](tools.md). `doc_text` читает txt, csv, json, xml, html, docx, pptx, xlsx и xps; разбора PDF нет.
+ - В SDK 26.20 нет административного API (типы, пользователи, автоматизации): модуль только читает типы.
+diff --git a/docs/extensibility.md b/docs/extensibility.md
+index 33ede71..a1aee87 100644
+--- a/docs/extensibility.md
++++ b/docs/extensibility.md
+@@ -18,7 +18,7 @@
+ 1. **Контракт.** Подключите пакет с исходниками:
+ 
+    ```xml
+-   <PackageReference Include="PilotIntelligentChat.Contracts" Version="0.1.0" />
++   <PackageReference Include="PilotIntelligentChat.Contracts" Version="0.2.0" />
+    ```
+ 
+    Пакет лежит на [nuget.org](https://www.nuget.org/packages/PilotIntelligentChat.Contracts); тот же `.nupkg` приложен к каждому [релизу](https://github.com/PilotOpenTools/PilotIntelligentChat/releases). Собрать самому: `dotnet pack src/PilotIntelligentChat.Contracts -c Release` и положить результат в локальный источник NuGet. В пакете нет сборок: пять файлов `.cs` с типами `IChatToolSource`, `IChatToolBuilder`, `ChatToolSources`, `SharedToolSources`, `ToolFailure`, `ToolArgs`, `ConfirmationRequest` попадают в ваш проект как `Compile`. Зависимость от Newtonsoft.Json в пакете помечена как «без runtime»: библиотеку в ваш zip класть не нужно, её уже загрузил клиент.
 diff --git a/docs/testing.md b/docs/testing.md
-index 0ec0b0d..e7fbfb2 100644
+index 0ec0b0d..d68b082 100644
 --- a/docs/testing.md
 +++ b/docs/testing.md
 @@ -30,7 +30,7 @@ CI (`.github/workflows/ci.yml`) на Windows собирает решение с
@@ -51,7 +116,15 @@ index 0ec0b0d..e7fbfb2 100644
  3. В настройках указать адрес, модель и ключ, нажать «Проверить подключение». Этим проверяются TLS 1.2 и прокси из процесса клиента.
  4. Чтение: «Кто я?», «Найди проекты», выбор объекта в обозревателе и «Что я выбрал?».
  5. Запись: включить «Запись с подтверждением», попросить изменить атрибут тестового объекта, нажать «Отклонить» (ничего не изменилось), повторить и нажать «Подтвердить» (значение изменилось, агент получил подтверждение сервера).
-@@ -57,7 +57,8 @@ CI (`.github/workflows/ci.yml`) на Windows собирает решение с
+@@ -48,6 +48,7 @@ CI (`.github/workflows/ci.yml`) на Windows собирает решение с
+ 14. «Остановить» посреди ответа и посреди цепочки инструментов: «Ответ остановлен» появляется сразу, новых запросов к модели после нажатия нет (см. журнал: после `turn-cancelled` нет `model-request`).
+ 15. Журнал: события `model-request` и `tool-call` с временем и размерами, без текстов и аргументов.
+ 16. Команды и инструкции: положить `commands\тест.md` и файл в `instructions`, выполнить `/тест`.
++17. Меню: кнопка «PilotOpenTools» одна при любом сочетании и порядке загрузки модулей PilotOpenTools; в контекстном меню объекта «Спросить у ИИ» стоит в общем блоке после разделителя и вписывает в поле ввода начало вопроса про выбранное (проверено вживую 2026-12-12 на Pilot-ICE 26.20 в четырёх порядках загрузки четырёх модулей, по одному и парами, в светлой и тёмной темах; на папке, не на документе).
+ 
+ Клиент 26.20 при показе демо-документа «Просто, как раз-два-три» падает в панели замечаний («Unknown MarkupSubtype: FreeText»). Это ошибка клиента, не модуля.
+ 
+@@ -57,7 +58,8 @@ CI (`.github/workflows/ci.yml`) на Windows собирает решение с
  
  | AutomationId | Элемент |
  |---|---|
@@ -316,7 +389,7 @@ index 18e3625..9c85dc6 100644
      }
  }
 diff --git a/src/PilotIntelligentChat.Plugin/Hosting/PilotProfile.cs b/src/PilotIntelligentChat.Plugin/Hosting/PilotProfile.cs
-index caa09fa..973af6f 100644
+index caa09fa..b965343 100644
 --- a/src/PilotIntelligentChat.Plugin/Hosting/PilotProfile.cs
 +++ b/src/PilotIntelligentChat.Plugin/Hosting/PilotProfile.cs
 @@ -15,6 +15,9 @@ namespace PilotIntelligentChat.Plugin.Hosting
@@ -329,6 +402,15 @@ index caa09fa..973af6f 100644
          public static ChatProfile Create()
          {
              // Тексты окна написаны по-английски (это ключи) и переводятся на русский по таблице PilotRussian; язык интерфейса выбирает сам чат.
+@@ -27,7 +30,7 @@ namespace PilotIntelligentChat.Plugin.Hosting
+             ProductId = ProductId,
+             AppName = "Pilot",
+             Title = Title,
+-            Version = "0.1.0",
++            Version = "0.2.0",
+             ToolServerName = "pilot",
+             AutomationPrefix = "PilotChat",
+             SecretEnvironmentPrefixes = new[] { "PILOT_" },
 diff --git a/src/PilotIntelligentChat.Plugin/Hosting/PilotTabSurface.cs b/src/PilotIntelligentChat.Plugin/Hosting/PilotTabSurface.cs
 index 11b1d64..af24d0c 100644
 --- a/src/PilotIntelligentChat.Plugin/Hosting/PilotTabSurface.cs
@@ -355,6 +437,19 @@ index 11b1d64..af24d0c 100644
 +        }
      }
  }
+diff --git a/tests/PackageConsumer/PackageConsumer.csproj b/tests/PackageConsumer/PackageConsumer.csproj
+index 4546ae5..2cba36b 100644
+--- a/tests/PackageConsumer/PackageConsumer.csproj
++++ b/tests/PackageConsumer/PackageConsumer.csproj
+@@ -15,7 +15,7 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="PilotIntelligentChat.Contracts" Version="0.1.0" />
++    <PackageReference Include="PilotIntelligentChat.Contracts" Version="0.2.0" />
+   </ItemGroup>
+ 
+ </Project>
 diff --git a/tests/PilotIntelligentChat.Core.Tests/AskPromptTests.cs b/tests/PilotIntelligentChat.Core.Tests/AskPromptTests.cs
 new file mode 100644
 index 0000000..576ebb7
