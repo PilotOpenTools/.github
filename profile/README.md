@@ -17,6 +17,7 @@
 | [PilotClientSdk](https://github.com/PilotOpenTools/PilotClientSdk) | Общий SDK для клиентских модулей Pilot с диагностикой загрузки, статистикой в Grafana и методами для работы с Pilot API. [NuGet](https://www.nuget.org/packages/PilotClientSdk) · [Релизы](https://github.com/PilotOpenTools/PilotClientSdk/releases) |
 | [PilotReports](https://github.com/PilotOpenTools/PilotReports) | Клиентский модуль с общими функциями для скриптов отчётов, статистикой построений и публикацией шаблонов `.repx` в GitLab. [Релизы](https://github.com/PilotOpenTools/PilotReports/releases) |
 | [PilotServerDebug](https://github.com/PilotOpenTools/PilotServerDebug) | Утилита для локальной отладки серверных расширений на данных Pilot. [Релизы](https://github.com/PilotOpenTools/PilotServerDebug/releases) |
+| [PilotIntelligentChat](https://github.com/PilotOpenTools/PilotIntelligentChat) | Чат с ИИ-агентом внутри клиента Pilot: работа с документами, задачами и отчётами, свои инструменты через модули и MCP. |
 
 ## Участие
 
