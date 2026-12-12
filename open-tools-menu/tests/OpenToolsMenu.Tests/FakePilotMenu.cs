@@ -69,6 +69,11 @@ namespace OpenToolsMenu.Tests
         public string Name { get; }
         public string Header { get; private set; }
         public byte[] Icon { get; private set; }
+
+        /// <summary>Картинка, переданная через <c>WithIcon(ImageSource)</c> (в режиме без WPF логотип приходит байтами PNG в <see cref="Icon"/>).</summary>
+        public System.Windows.Media.ImageSource Image { get; private set; }
+
+        public bool HasIcon => Icon != null || Image != null;
         public FakeMenu Submenu { get; }
         public bool HasSubmenu { get; private set; }
 
@@ -76,7 +81,7 @@ namespace OpenToolsMenu.Tests
 
         public IMenuItemBuilder WithIcon(byte[] icon) { Icon = icon; return this; }
 
-        public IMenuItemBuilder WithIcon(System.Windows.Media.ImageSource icon) => throw new NotSupportedException();
+        public IMenuItemBuilder WithIcon(System.Windows.Media.ImageSource icon) { Image = icon; return this; }
 
         public IMenuItemBuilder WithIsEnabled(bool value) => this;
 

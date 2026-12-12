@@ -166,28 +166,122 @@ namespace OpenToolsMenu.Tests
         }
 
         [Fact]
-        public void Icons_AreSvgWithOneColourAndEveryToolHasOne()
+        public void CommandIcons_AreSvgWithOneThemeColour()
         {
-            foreach (var icon in new[] { OpenToolsIcons.Root, OpenToolsIcons.Chat, OpenToolsIcons.LookUp, OpenToolsIcons.LookSelected, OpenToolsIcons.LookDb,
-                OpenToolsIcons.Search, OpenToolsIcons.Events, OpenToolsIcons.Settings, OpenToolsIcons.Reports, OpenToolsIcons.TestHost, OpenToolsIcons.Dynamo })
+            foreach (var icon in new[] { OpenToolsIcons.LookSelected, OpenToolsIcons.LookDb, OpenToolsIcons.Search, OpenToolsIcons.Events, OpenToolsIcons.Settings, OpenToolsIcons.Access })
             {
+                Assert.False(icon.IsLogo);
                 var svg = Encoding.UTF8.GetString(icon.ToSvg());
                 Assert.StartsWith("<svg ", svg);
-                // значок корня лежит на синей полосе меню и всегда светлый; остальные берут цвет темы (здесь темы нет: запасной цвет)
-                var expected = icon == OpenToolsIcons.Root ? OpenToolsIcon.OnBarColor : OpenToolsIcon.FallbackGlyph;
-                Assert.Contains("stroke=\"" + expected + "\"", svg);
+                // темы клиента в тесте нет: берётся запасной цвет
+                Assert.Contains("stroke=\"" + OpenToolsIcon.FallbackGlyph + "\"", svg);
                 Assert.DoesNotContain("currentColor", svg);
                 Assert.Single(System.Text.RegularExpressions.Regex.Matches(svg, "<path "));
             }
         }
 
         [Fact]
-        public void IconsAreAttached_AndFailureOfIconDoesNotBreakTheMenu()
+        public void Logos_ArePng48x48_OneForTheRootAndEveryTool()
+        {
+            var logos = new[] { OpenToolsIcons.Root, OpenToolsIcons.Chat, OpenToolsIcons.LookUp, OpenToolsIcons.Reports, OpenToolsIcons.TestHost, OpenToolsIcons.Dynamo };
+            foreach (var icon in logos)
+            {
+                Assert.True(icon.IsLogo);
+                var png = icon.ToPng();
+                Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }, png.Take(8).ToArray());
+                // IHDR: ширина и высота четырьмя байтами, старший первым
+                Assert.Equal(48, (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19]);
+                Assert.Equal(48, (png[20] << 24) | (png[21] << 16) | (png[22] << 8) | png[23]);
+                Assert.InRange(png.Length, 500, 8000);
+            }
+            Assert.Equal(logos.Length, logos.Select(l => Convert.ToBase64String(l.ToPng())).Distinct().Count());
+        }
+
+        [Fact]
+        public void IconsAreAttached_ToolsAndRootGetLogos()
         {
             var menu = new FakeMenu();
             Modules["Chat"](menu);
-            Assert.NotNull(((FakeItem)menu.Items.Single().Submenu.Items.Single()).Icon);
-            Assert.NotNull(menu.Items.Single().Icon);
+            var root = menu.Items.Single();
+            var tool = (FakeItem)root.Submenu.Items.Single();
+            Assert.True(root.HasIcon);
+            Assert.True(tool.HasIcon);
+            // логотип уходит как картинка (в режиме без WPF как байты PNG), а не как SVG контуров
+            if (tool.Icon != null)
+                Assert.Equal(0x89, tool.Icon[0]);
+            else
+                Assert.NotNull(tool.Image);
+        }
+
+        [Fact]
+        public void IconFailure_DoesNotBreakTheMenu()
+        {
+            var menu = new FakeMenu();
+            var broken = OpenToolsIcon.Logo("не base64");
+            Assert.True(PilotOpenTools.Menu.OpenToolsMenu.AddItem(menu, PilotOpenTools.Menu.OpenToolsMenu.RankOther, "Broken", "Сломанный значок", broken));
+            var tool = menu.Items.Single().Submenu.Items.Single();
+            Assert.Equal("Сломанный значок", tool.Header);
+            Assert.False(tool.HasIcon);
+        }
+
+        [Fact]
+        public void RootSuffix_GoesToTheRootHeader_WhicheverModuleCreatesTheRoot()
+        {
+            PilotOpenTools.Menu.OpenToolsMenu.SetRootSuffix("srv-01");
+            try
+            {
+                foreach (var first in Modules.Keys)
+                {
+                    var menu = new FakeMenu();
+                    Modules[first](menu);
+                    Assert.Equal("PilotOpenTools · srv-01", menu.Items.Single().Header);
+                }
+            }
+            finally
+            {
+                PilotOpenTools.Menu.OpenToolsMenu.SetRootSuffix(null);
+            }
+        }
+
+        [Fact]
+        public void RootHeader_IsPlain_WithoutSuffix_AndSuffixIsTrimmedAndClipped()
+        {
+            PilotOpenTools.Menu.OpenToolsMenu.SetRootSuffix(null);
+            var menu = new FakeMenu();
+            Modules["Chat"](menu);
+            Assert.Equal("PilotOpenTools", menu.Items.Single().Header);
+
+            PilotOpenTools.Menu.OpenToolsMenu.SetRootSuffix("   ");
+            Assert.Equal("PilotOpenTools", PilotOpenTools.Menu.OpenToolsMenu.RootHeaderNow());
+            PilotOpenTools.Menu.OpenToolsMenu.SetRootSuffix("  " + new string('x', 200) + "  ");
+            try
+            {
+                Assert.Equal("PilotOpenTools · " + new string('x', 60), PilotOpenTools.Menu.OpenToolsMenu.RootHeaderNow());
+            }
+            finally
+            {
+                PilotOpenTools.Menu.OpenToolsMenu.SetRootSuffix(null);
+            }
+        }
+
+        [Fact]
+        public void RootSuffix_ChangedLater_AppliesToMenusBuiltAfterIt()
+        {
+            // Меню строится много раз при старте, каждый раз заново: подпись, выставленная позже, попадает в следующую сборку.
+            var first = new FakeMenu();
+            Modules["Chat"](first);
+            Assert.Equal("PilotOpenTools", first.Items.Single().Header);
+            PilotOpenTools.Menu.OpenToolsMenu.SetRootSuffix("srv-02");
+            try
+            {
+                var second = new FakeMenu();
+                Modules["Chat"](second);
+                Assert.Equal("PilotOpenTools · srv-02", second.Items.Single().Header);
+            }
+            finally
+            {
+                PilotOpenTools.Menu.OpenToolsMenu.SetRootSuffix(null);
+            }
         }
 
         private static IEnumerable<List<T>> Permutations<T>(List<T> items)
