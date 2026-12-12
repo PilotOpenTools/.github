@@ -113,8 +113,8 @@ namespace OpenToolsMenu.Tests
 
             Modules["Chat"](menu);
 
-            Assert.Equal(new[] { Chat, "SomethingElse", Reports }.OrderBy(x => x == "SomethingElse" ? 1 : 0).Count(), menu.Names("PilotOpenTools").Length);
-            Assert.Contains("SomethingElse", menu.Names("PilotOpenTools"));
+            // чужой пункт остаётся на месте, новый встаёт перед первым пунктом инструмента с большим рангом
+            Assert.Equal(new[] { "SomethingElse", Chat, Reports }, menu.Names("PilotOpenTools"));
         }
 
         [Fact]
@@ -175,7 +175,7 @@ namespace OpenToolsMenu.Tests
                 Assert.StartsWith("<svg ", svg);
                 Assert.Contains("stroke=\"" + OpenToolsIcon.FallbackGlyph + "\"", svg);
                 Assert.DoesNotContain("currentColor", svg);
-                Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(svg, "<path ").Count);
+                Assert.Single(System.Text.RegularExpressions.Regex.Matches(svg, "<path "));
             }
         }
 
