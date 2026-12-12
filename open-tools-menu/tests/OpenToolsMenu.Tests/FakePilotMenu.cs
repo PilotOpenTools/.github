@@ -16,19 +16,35 @@ namespace OpenToolsMenu.Tests
         /// <summary>Принудительная ошибка: имитация клиента, у которого <c>GetItem</c> не работает.</summary>
         public bool GetItemThrows { get; set; }
 
+        /// <summary>Имитация клиента, у которого <c>ItemNames</c> не содержит разделителей, хотя <c>Count</c> их считает (позиции по именам тогда ненадёжны).</summary>
+        public bool ItemNamesExcludeSeparators { get; set; }
+
+        /// <summary>Имитация клиента, у которого <c>AddSeparator</c> не работает.</summary>
+        public bool SeparatorThrows { get; set; }
+
         public IReadOnlyList<FakeItem> Items => _items;
 
-        public IEnumerable<string> ItemNames => _items.Select(i => i.Name).ToList();
+        public IEnumerable<string> ItemNames => _items.Where(i => !(ItemNamesExcludeSeparators && i.IsSeparator)).Select(i => i.Name).ToList();
+
+        /// <summary>Что в меню по порядку: имена пунктов, разделитель как «---».</summary>
+        public string[] Layout() => _items.Select(i => i.IsSeparator ? "---" : i.Name).ToArray();
 
         public int Count => _items.Count;
 
-        public void AddSeparator(int index) => throw new NotSupportedException();
+        public void AddSeparator(int index)
+        {
+            if (SeparatorThrows)
+                throw new NotSupportedException();
+            if (index < 0 || index > _items.Count)
+                throw new ArgumentOutOfRangeException(nameof(index));
+            _items.Insert(index, new FakeItem(null, this) { IsSeparator = true });
+        }
 
         public IMenuItemBuilder AddItem(string name, int index)
         {
             if (index < 0 || index > _items.Count)
                 throw new ArgumentOutOfRangeException(nameof(index));
-            if (_items.Any(i => i.Name == name))
+            if (_items.Any(i => i.Name != null && i.Name == name))
                 throw new ArgumentException("Повторное имя пункта: " + name);
             var item = new FakeItem(name, this);
             _items.Insert(index, item);
@@ -47,6 +63,9 @@ namespace OpenToolsMenu.Tests
                 throw new InvalidOperationException("GetItem не поддерживается");
             return _items.Single(i => i.Name == name).Submenu;
         }
+
+        /// <summary>Добавить чужой пункт в конец меню (так делают расширения других авторов между нашими).</summary>
+        public void AddForeign(string name) => AddItem(name, _items.Count).WithHeader(name);
 
         /// <summary>Имена пунктов вложенного меню по пути, например <c>Names("PilotOpenTools")</c>.</summary>
         public string[] Names(params string[] path)
@@ -67,6 +86,7 @@ namespace OpenToolsMenu.Tests
         }
 
         public string Name { get; }
+        public bool IsSeparator { get; set; }
         public string Header { get; private set; }
         public byte[] Icon { get; private set; }
 

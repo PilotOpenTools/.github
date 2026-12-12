@@ -8,7 +8,7 @@ logos = dict(re.findall(r'public const string (\w+) = "(iVBOR[^"]+)"', text))
 glyphs = dict(re.findall(r'public static readonly OpenToolsIcon (\w+) = new OpenToolsIcon\("([^"]+)"\);', text))
 
 TOOLS = [("Org", "PilotOpenTools (корень)"), ("Chat", "Чат с ИИ"), ("LookUp", "PilotLookUp"), ("Reports", "PilotReport"), ("Dynamo", "DynamoPilot"), ("TestHost", "PilotTestHost")]
-COMMANDS = [("LookSelected", "LookSelected"), ("LookDb", "LookDB"), ("Search", "Search"), ("Events", "EventMonitor"), ("Settings", "Настройки…"), ("Access", "Права на объект")]
+COMMANDS = [("LookSelected", "LookSelected"), ("LookDb", "LookDB"), ("Search", "Search"), ("Events", "EventMonitor"), ("Settings", "Настройки…"), ("Access", "Права на объект"), ("Ask", "Спросить у ИИ")]
 THEMES = [("Jedi (светлая тема)", "#FFFFFF", "#000000", "#606161", "#7F95C8"), ("Sith (тёмная тема)", "#1E1E1E", "#F0F0F0", "#F0F0F0", "#333333")]
 
 def logo(name, px):
