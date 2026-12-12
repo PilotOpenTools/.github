@@ -1,12 +1,12 @@
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index 61c3ee8..2bdbb5a 100644
+index 61c3ee8..2d3964c 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
 @@ -17,10 +17,12 @@
  - Подключаемые модули Pilot: другие модули клиента отдают чату свои инструменты через `IChatToolSource`; пакет с исходниками контракта `PilotIntelligentChat.Contracts` и образец `samples/ExampleChatModule`.
  - Интерфейс на десяти языках (русский, английский и ещё восемь), переключение без потери беседы.
  - Релизный архив `PilotIntelligentChat.zip` в стиле PilotLookUp: модуль, мост и уведомления о сторонних компонентах лежат прямо в корне архива; вместе с ним к релизу приложен пакет контракта `.nupkg`.
-+- Пункт «Спросить у ИИ» в контекстном меню объектов (значок чата): открывает чат и вписывает в поле ввода начало вопроса про выбранное, например «Про выбранный объект «Проекты 2014»: ». Сообщение отправляет сам человек.
++- Пункт «Спросить у ИИ» в контекстном меню объектов (значок-облачко, в общем блоке PilotOpenTools после разделителя вместе с пунктами других расширений): открывает чат и вписывает в поле ввода начало вопроса про выбранное, например «Про выбранный объект «Проекты 2014»: ». Сообщение отправляет сам человек.
  - Документация в `docs/`, CI на Windows: сборка с `-warnaserror`, тесты, снимки интерфейса, проверка пакета контракта как чужого модуля.
  
  ### Изменено
@@ -39,7 +39,7 @@ index bd09de1..fc9d911 100644
  
  Удаление: закройте клиент и удалите папку модуля. Настройки и журналы лежат в `%LocalAppData%\PilotIntelligentChat`, их можно удалить отдельно.
 diff --git a/docs/testing.md b/docs/testing.md
-index 0ec0b0d..f83386d 100644
+index 0ec0b0d..e7fbfb2 100644
 --- a/docs/testing.md
 +++ b/docs/testing.md
 @@ -30,7 +30,7 @@ CI (`.github/workflows/ci.yml`) на Windows собирает решение с
@@ -57,12 +57,12 @@ index 0ec0b0d..f83386d 100644
  |---|---|
 -| `PilotChatOpen` | Пункт «Чат с ИИ» в главном меню |
 +| `OpenTools_10_Chat` | Пункт «Чат с ИИ» в выпадающей кнопке «PilotOpenTools» главного меню (раньше `PilotChatOpen` прямо в главном меню): сначала открыть «PilotOpenTools» |
-+| `PilotChatAsk` | Пункт «Спросить у ИИ» в контекстном меню объектов (виден, когда выбран хотя бы один объект): открывает чат и вписывает начало вопроса в поле ввода |
++| `OpenToolsCtx_10_Ask` | Пункт «Спросить у ИИ» в контекстном меню объектов, в общем блоке PilotOpenTools после разделителя (виден, когда выбран хотя бы один объект): открывает чат и вписывает начало вопроса в поле ввода |
  | `PilotChatInput`, `PilotChatSend`, `PilotChatStop` | Поле ввода, «Отправить», «Остановить» |
  | `PilotChatNew`, `PilotChatSettings` | «Новый чат», «Настройки» |
  | `PilotChatMode` | Кнопка «Режим» под полем ввода; нажатие открывает список (Shift+Tab в поле ввода переключает режим по кругу) |
 diff --git a/docs/usage.md b/docs/usage.md
-index 61218d3..d8e66e5 100644
+index 61218d3..5966a69 100644
 --- a/docs/usage.md
 +++ b/docs/usage.md
 @@ -2,7 +2,7 @@
@@ -78,7 +78,7 @@ index 61218d3..d8e66e5 100644
  
  ## Окно чата
  
-+- **Спросить у ИИ из контекстного меню.** Выберите объекты в обозревателе, нажмите правую кнопку и «Спросить у ИИ»: чат откроется, а в поле ввода будет начало вопроса («Про выбранный объект «Имя»: »). Допишите вопрос и отправьте. Если в поле уже был черновик, начало вопроса добавляется с новой строки.
++- **Спросить у ИИ из контекстного меню.** Выберите объекты в обозревателе, нажмите правую кнопку и «Спросить у ИИ» (он лежит в блоке PilotOpenTools под разделителем, рядом с пунктами других расширений организации): чат откроется, а в поле ввода будет начало вопроса («Про выбранный объект «Имя»: »). Допишите вопрос и отправьте. Если в поле уже был черновик, начало вопроса добавляется с новой строки.
  - **Слева список чатов.** Каждый чат сохраняется сам, открывается по щелчку, переименовывается и удаляется через контекстное меню. «＋ Новый чат» начинает новую беседу, «Очистить историю…» удаляет все. Кнопка ☰ прячет список.
  - **Шапка:** провайдер и модель (имя можно вписать, ↻ обновляет список моделей), режим записи, настройки. Смена провайдера или модели действует со следующего вопроса.
  - **Ответ** приходит потоком; рядом видно, какие инструменты вызывал агент (Pilot, файлы, сеть, расширения). У ответа есть «Копировать ответ», у блоков кода своя «Копировать».
@@ -137,7 +137,7 @@ index 0000000..de25723
 +    }
 +}
 diff --git a/src/PilotIntelligentChat.Plugin/Entry/PluginEntry.cs b/src/PilotIntelligentChat.Plugin/Entry/PluginEntry.cs
-index a9428a3..3cce26c 100644
+index a9428a3..913c7e9 100644
 --- a/src/PilotIntelligentChat.Plugin/Entry/PluginEntry.cs
 +++ b/src/PilotIntelligentChat.Plugin/Entry/PluginEntry.cs
 @@ -1,17 +1,26 @@
@@ -183,19 +183,22 @@ index a9428a3..3cce26c 100644
                  PilotChatHost.Current?.OpenChat();
          }
      }
-@@ -54,13 +63,29 @@ namespace PilotIntelligentChat.Plugin.Entry
+@@ -54,13 +63,32 @@ namespace PilotIntelligentChat.Plugin.Entry
          }
      }
  
 +    /// <summary>
-+    /// Контекстное меню объектов: запоминает выбранное и добавляет пункт «Спросить у ИИ» со значком чата (открывает чат с началом вопроса про выбранное).
++    /// Контекстное меню объектов: запоминает выбранное и добавляет пункт «Спросить у ИИ» (значок-облачко) в общий блок PilotOpenTools после разделителя,
++    /// рядом с пунктами других расширений организации (см. <see cref="OpenToolsMenu"/>). Пункт открывает чат с началом вопроса про выбранное.
 +    /// </summary>
      [Export(typeof(IMenu<ObjectsViewContext>))]
      public sealed class SelectionContextMenu : IMenu<ObjectsViewContext>
      {
 -        public void Build(IMenuBuilder builder, ObjectsViewContext context) => PilotChatHost.Current?.Selection.Update(context, "контекстное меню");
-+        /// <summary>Имя пункта «Спросить у ИИ» (AutomationId для тестов интерфейса).</summary>
-+        public const string AskItem = "PilotChatAsk";
++        private const string AskItemId = "Ask";
++
++        /// <summary>Имя пункта «Спросить у ИИ» (AutomationId для тестов интерфейса): OpenToolsCtx_10_Ask.</summary>
++        public static readonly string AskItem = OpenToolsMenu.ContextItemName(OpenToolsMenu.RankChat, AskItemId);
 +
 +        public void Build(IMenuBuilder builder, ObjectsViewContext context)
 +        {
@@ -204,7 +207,7 @@ index a9428a3..3cce26c 100644
 +                return;
 +            host.Selection.Update(context, "контекстное меню");
 +            if (context?.SelectedObjects != null && context.SelectedObjects.Any())
-+                OpenToolsMenu.Decorate(builder.AddItem(AskItem, builder.Count).WithHeader(PilotProfile.AskTitle), OpenToolsIcons.Chat);
++                OpenToolsMenu.AddContextItem(builder, OpenToolsMenu.RankChat, AskItemId, PilotProfile.AskTitle, OpenToolsIcons.Ask);
 +        }
  
          public void OnMenuItemClick(string name, ObjectsViewContext context)
