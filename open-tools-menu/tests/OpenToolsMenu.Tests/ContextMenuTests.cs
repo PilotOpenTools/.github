@@ -140,6 +140,39 @@ namespace OpenToolsMenu.Tests
             Assert.Equal(new[] { "Open", "---", "Copy", Ask, LookSelected, UserAccess }, menu.Layout());
         }
 
+        /// <summary>PilotLookUp, issue 26: пункт вставлялся за концом меню, и клиент падал при его открытии.</summary>
+        [Fact]
+        public void WhenSeparatorIsSilentlyIgnored_ItemsAreAppended()
+        {
+            foreach (var order in Permutations(new List<string> { "Chat", "LookUp" }))
+            {
+                var menu = new FakeMenu { SeparatorIgnored = true };
+                menu.AddForeign("Open");
+                foreach (var module in order)
+                    Modules[module](menu);
+                Assert.Equal(new[] { "Open", Ask, LookSelected, UserAccess }, menu.Layout());
+            }
+        }
+
+        [Fact]
+        public void WhenCountIsGreaterThanTheRealNumberOfItems_ItemsAreStillAdded()
+        {
+            var menu = new FakeMenu();
+            menu.AddForeign("Open");
+            menu.CountExcess = 2;
+            Modules["Chat"](menu);
+            Modules["LookUp"](menu);
+            Assert.Equal(new[] { "Open", Ask, LookSelected, UserAccess }, menu.Layout().OrderBy(n => n == "Open" ? 0 : 1));
+        }
+
+        [Fact]
+        public void WhenTheMenuTakesNoItems_BuildDoesNotThrow()
+        {
+            var menu = ClientMenu();
+            menu.AddItemThrows = true;
+            Assert.False(Menu.AddContextItem(menu, Menu.RankChat, "Ask", "Спросить у ИИ", OpenToolsIcons.Ask));
+        }
+
         [Fact]
         public void Trace_IsWrittenOnlyWhenTheVariableIsSet()
         {
