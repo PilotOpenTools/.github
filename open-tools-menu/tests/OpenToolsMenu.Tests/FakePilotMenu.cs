@@ -22,6 +22,15 @@ namespace OpenToolsMenu.Tests
         /// <summary>Имитация клиента, у которого <c>AddSeparator</c> не работает.</summary>
         public bool SeparatorThrows { get; set; }
 
+        /// <summary>Имитация клиента, который разделитель молча не ставит (список запросов на подпись, Pilot-BIM 26.23).</summary>
+        public bool SeparatorIgnored { get; set; }
+
+        /// <summary>Насколько <c>Count</c> больше настоящего числа пунктов.</summary>
+        public int CountExcess { get; set; }
+
+        /// <summary>Имитация меню, которое не принимает пункты.</summary>
+        public bool AddItemThrows { get; set; }
+
         public IReadOnlyList<FakeItem> Items => _items;
 
         public IEnumerable<string> ItemNames => _items.Where(i => !(ItemNamesExcludeSeparators && i.IsSeparator)).Select(i => i.Name).ToList();
@@ -29,12 +38,14 @@ namespace OpenToolsMenu.Tests
         /// <summary>Что в меню по порядку: имена пунктов, разделитель как «---».</summary>
         public string[] Layout() => _items.Select(i => i.IsSeparator ? "---" : i.Name).ToArray();
 
-        public int Count => _items.Count;
+        public int Count => _items.Count + CountExcess;
 
         public void AddSeparator(int index)
         {
             if (SeparatorThrows)
                 throw new NotSupportedException();
+            if (SeparatorIgnored)
+                return;
             if (index < 0 || index > _items.Count)
                 throw new ArgumentOutOfRangeException(nameof(index));
             _items.Insert(index, new FakeItem(null, this) { IsSeparator = true });
@@ -42,6 +53,8 @@ namespace OpenToolsMenu.Tests
 
         public IMenuItemBuilder AddItem(string name, int index)
         {
+            if (AddItemThrows)
+                throw new InvalidOperationException("Пункты не принимаются");
             if (index < 0 || index > _items.Count)
                 throw new ArgumentOutOfRangeException(nameof(index));
             if (_items.Any(i => i.Name != null && i.Name == name))
